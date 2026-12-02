@@ -1,0 +1,20 @@
+name: Release Checksums
+on:
+  release:
+    types: [published]
+jobs:
+  checksums:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download release tarball and compute MacPorts checksums
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          URL="https://github.com/mh185/allswap-memo-validator/archive/refs/tags/${TAG}.tar.gz"
+          curl -fsSL -o release.tar.gz "$URL"
+          echo "SIZE=$(wc -c < release.tar.gz)"
+          echo "SHA256=$(sha256sum release.tar.gz | awk '{print $1}')"
+          python3 -c '
+          import hashlib
+          data = open("release.tar.gz", "rb").read()
+          print("RMD160=" + hashlib.new("ripemd160", data).hexdigest())
+          '
